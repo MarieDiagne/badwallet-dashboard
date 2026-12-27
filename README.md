@@ -1,71 +1,61 @@
-# BadWallet Web Dashboard
+# BadWallet – Dashboard web
 
-Application Angular (SPA) — Examen Design Pattern / UML L3 S2 2026  
-**Marie Diagne**
+Interface web du portefeuille électronique BadWallet, avec deux espaces : un pour l'agent de guichet, un pour le client.
 
----
+**Stack :** Angular 22 · TypeScript · RxJS · Signals · Angular SSR
 
-## Prérequis
+> Projet académique (Licence 3, 2026), réalisé par Marie Diagne.
 
-- Node.js 18+ et Angular CLI (`npm install -g @angular/cli`)
-- **badwallet-api** démarré sur `http://localhost:8080`
-- **payment-service** démarré sur `http://localhost:8081`
+## L'écosystème BadWallet
 
----
+| Repo | Rôle | Technologie |
+|---|---|---|
+| [badwallet-backend](https://github.com/MarieDiagne/badwallet-backend) | API et logique métier | Spring Boot |
+| **badwallet-dashboard** (ce repo) | Interface web agent et client | Angular |
+| [badwallet-mobile](https://github.com/MarieDiagne/badwallet-mobile) | Application mobile client | Flutter |
 
-## Lancer l'application
+## Fonctionnalités
 
-```bash
-npm install
-ng serve
-```
+| Espace agent | Espace client |
+|---|---|
+| Liste paginée des portefeuilles | Tableau de bord avec solde |
+| Création d'un portefeuille | Transfert d'argent |
+| Recherche d'un client par téléphone | Consultation et paiement de factures |
+| Dépôt et retrait | Historique des transactions |
 
-Ouvrir : http://localhost:4200
+## Points techniques
 
----
-
-## Connexion
-
-### Espace Agent de guichet
-1. Entrer **n'importe quel numéro** (ex: `+221700000000`)
-2. Sélectionner le rôle **Agent**
-3. Cliquer **Se connecter**
-
-Accès : listing portefeuilles, création, recherche client, dépôt/retrait.
-
-### Espace Client
-1. **D'abord**, aller dans l'espace Agent → copier un numéro de téléphone existant (ex: `+221770000001`)
-2. Se déconnecter
-3. Coller ce numéro dans le formulaire de login
-4. Sélectionner le rôle **Client**
-5. Cliquer **Se connecter**
-
-Accès : dashboard avec solde, transfert, factures, historique.
-
-> **Note** : Si la base de données est vide, lancer d'abord le seed via le fichier `test.http` du projet `design-pattern-exam` (requête 1.1).
-
----
-
-## Architecture
+- Composants chargés à la demande (`loadComponent`)
+- Guards de navigation selon le rôle
+- Intercepteur HTTP qui centralise l'affichage des erreurs
+- Pipe personnalisé pour les montants en francs CFA (XOF)
 
 ```
 src/app/
-├── core/
-│   ├── models/        # Interfaces TypeScript (Wallet, Facture, ...)
-│   ├── services/      # WalletApiService, BillingApiService, AuthService, NotificationService
-│   ├── interceptors/  # Gestion globale des erreurs HTTP
-│   └── guards/        # Protection des routes par rôle (client / agent)
-├── shared/
-│   ├── components/    # Header, Toast, Loader
-│   └── pipes/         # XofPipe (formatage devise XOF)
+├── core/       # services, modèles, guards, intercepteur
+├── shared/     # header, loader, toast, pipe XOF
 └── features/
-    ├── login/         # Page de connexion
-    ├── agent/         # Listing, création, recherche, dépôt/retrait
-    └── client/        # Dashboard, transfert, factures, historique
+    ├── login/
+    ├── agent/
+    └── client/
 ```
 
----
+## Lancer le projet
 
-## Branches GitFlow
+**Prérequis :** Node.js 22.22+ (ou 24.15+), et le [backend](https://github.com/MarieDiagne/badwallet-backend) démarré avec ses données de test
 
-Chaque fonctionnalité a été développée dans sa propre branche `feature/*` et mergée dans `develop` via `--no-ff`.
+```bash
+npm install
+npm start
+```
+
+L'application s'ouvre sur http://localhost:4200.
+
+**Se connecter :**
+- **Agent :** saisir n'importe quel numéro et choisir le rôle Agent.
+- **Client :** saisir un numéro existant, par exemple `+221770000001`, et choisir le rôle Client.
+
+## Pistes d'amélioration
+
+- Authentification réelle : la connexion actuelle est une simulation, sans mot de passe
+- Tests des composants et des services
